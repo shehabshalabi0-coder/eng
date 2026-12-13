@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دعوة خطوبة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1c1815;
+      --gold: #c9a25e;
+      --gold-light: #e6c98e;
+      --gold-dark: #8e6b2e;
+      --cream: #fcf9f2;
+      --envelope-body: #f3ead8;
+      --envelope-flap: #e8dcc4;
+      --text-main: #2c241e;
+      --text-muted: #6e5f52;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at center, #2d2620 0%, #14110e 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* جزيئات ذهبية متساقطة */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      top: -20px;
+      background: radial-gradient(circle, var(--gold-light), var(--gold));
+      border-radius: 50% 0 50% 0;
+      opacity: 0.75;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* حاوية الظرف */
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 330px;
+      height: 220px;
+      cursor: pointer;
+      perspective: 1200px;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-wrapper.opened-hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9) translateY(40px);
+    }
+
+    /* جسم الظرف الخلفي */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #dfd1b5;
+      border-radius: 12px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* بطاقة مصغرة داخل الظرف تطل عند الفتح */
+    .mini-card {
+      position: absolute;
+      left: 15px;
+      right: 15px;
+      bottom: 12px;
+      height: 190px;
+      background: var(--cream);
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .mini-card h3 {
+      font-family: 'Amiri', serif;
+      color: var(--gold-dark);
+      font-size: 1.4rem;
+    }
+
+    .envelope-wrapper.is-open .mini-card {
+      transform: translateY(-95px);
+    }
+
+    /* جيوب الظرف الأمامية */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .envelope-front::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--envelope-body) 49%, transparent 51%),
+                  linear-gradient(225deg, var(--envelope-body) 49%, transparent 51%);
+      background-position: bottom;
+      background-size: 100% 100%;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 125px;
+      background: linear-gradient(to top, #ebe0c9, #f5ede0);
+      clip-path: polygon(0 100%, 50% 15%, 100% 100%);
+      border-top: 1px solid rgba(201, 162, 94, 0.3);
+    }
+
+    /* غطاء الظرف العلوي */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 130px;
+      background: linear-gradient(to bottom, #e5d7bc, #f2e8d5);
+      clip-path: polygon(0 0, 100% 0, 50% 92%);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.4s;
+      z-index: 4;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .envelope-wrapper.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* الختم الشمعي */
+    .wax-seal {
+      position: absolute;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e7c67d, #b08538 70%, #7d5b1e);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff8e7;
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      font-weight: bold;
+      border: 2px dashed rgba(255, 248, 231, 0.45);
+      animation: pulseSeal 2s infinite;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope-wrapper.is-open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(1.3);
+      pointer-events: none;
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 94, 0.6), 0 6px 16px rgba(0, 0, 0, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(201, 162, 94, 0), 0 6px 16px rgba(0, 0, 0, 0.4); }
+    }
+
+    .tap-hint {
+      margin-top: 24px;
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      animation: fadeHint 2s infinite ease-in-out;
+    }
+
+    @keyframes fadeHint {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* البطاقة الكاملة بعد الفتح */
+    .full-invitation {
+      display: none;
+      width: 100%;
+      background: var(--cream);
+      background-image: radial-gradient(rgba(201, 162, 94, 0.12) 1px, transparent 0);
+      background-size: 20px 20px;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      animation: cardReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .full-invitation.active {
+      display: block;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-border {
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .card-border::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(201, 162, 94, 0.45);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 1.15rem;
+      color: var(--gold-dark);
+      margin-bottom: 10px;
+    }
+
+    .verse {
+      font-family: 'Amiri', serif;
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--gold);
+    }
+
+    .divider span {
+      height: 1px;
+      width: 55px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .couple-names {
+      font-family: 'Amiri', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      line-height: 1.35;
+      margin: 10px 0;
+    }
+
+    .couple-names .amp {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin: -4px 0;
+    }
+
+    .details-box {
+      background: rgba(201, 162, 94, 0.09);
+      border: 1px solid rgba(201, 162, 94, 0.3);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 18px 0;
+    }
+
+    .detail-row {
+      font-size: 1rem;
+      margin: 6px 0;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .detail-row strong {
+      color: var(--gold-dark);
+    }
+
+    /* العد التنازلي */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .time-box {
+      background: #fff;
+      border: 1px solid rgba(201, 162, 94, 0.4);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+
+    .time-box .num {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+    }
+
+    .time-box .lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* الأزرار */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #fff;
+      box-shadow: 0 6px 15px rgba(142, 107, 46, 0.35);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--gold-dark);
+      border: 1px solid var(--gold);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-family: 'Amiri', serif;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="stage">
+    <!-- مشهد الظرف المغلق -->
+    <div id="envelopeScene" style="text-align: center;">
+      <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
+        <div class="envelope-back"></div>
+        <div class="mini-card">
+          <h3>دعوة خطوبة</h3>
+          <p style="font-size: 0.85rem; color: #6e5f52; margin-top: 4px;" id="miniNames"></p>
+        </div>
+        <div class="envelope-front">
+          <div class="envelope-bottom"></div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal" id="sealText">فرحتنا</div>
+      </div>
+      <p class="tap-hint">اضغط على الختم الذهبي لفتح الدعوة ✨</p>
+    </div>
+
+    <!-- بطاقة الدعوة الكاملة -->
+    <div class="full-invitation" id="fullCard">
+      <div class="card-border">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+        <div class="verse">
+          "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً"
+        </div>
+
+        <div class="divider"><span></span>✦<span></span></div>
+
+        <p class="subtitle" id="inviteIntro">تتشرف عائلتا العروسين بدعوتكم لحضور حفل خطوبة</p>
+
+        <div class="couple-names">
+          <span id="groomName"></span>
+          <span class="amp">&amp;</span>
+          <span id="brideName"></span>
+        </div>
+
+        <div class="details-box">
+          <div class="detail-row">📅 <strong>التاريخ:</strong> <span id="eventDateText"></span></div>
+          <div class="detail-row">⏰ <strong>الوقت:</strong> <span id="eventTimeText"></span></div>
+          <div class="detail-row">📍 <strong>المكان:</strong> <span id="eventLocation"></span></div>
+        </div>
+
+        <!-- العد التنازلي -->
+        <div class="countdown" id="countdown">
+          <div class="time-box"><span class="num" id="days">00</span><span class="lbl">يوم</span></div>
+          <div class="time-box"><span class="num" id="hours">00</span><span class="lbl">ساعة</span></div>
+          <div class="time-box"><span class="num" id="minutes">00</span><span class="lbl">دقيقة</span></div>
+          <div class="time-box"><span class="num" id="seconds">00</span><span class="lbl">ثانية</span></div>
+        </div>
+
+        <div class="actions">
+          <a id="mapBtn" href="#" target="_blank" class="btn btn-primary">📍 عرض الموقع على الخريطة</a>
+          <a id="rsvpBtn" href="#" target="_blank" class="btn btn-outline">💬 تأكيد الحضور عبر واتساب</a>
+        </div>
+
+        <p class="footer-note">بحضوركم تكتمل فرحتنا وتزدان ليلتنا</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. إعدادات الدعوة (عدّل البيانات هنا بسهولة)
+    // ==========================================
+    const CONFIG = {
+      groom: "أحمد",
+      bride: "سارة",
+      sealInitials: "أ & س",
+      dateText: "الجمعة، 25 كانون الأول 2026",
+      timeText: "الساعة 7:00 مساءً",
+      locationName: "صالة ليلتي للأفراح - دمشق",
+      // تاريخ الحفل بصيغة YYYY-MM-DDTHH:MM:SS للعداد التنازلي
+      countdownTarget: "2026-12-25T19:00:00",
+      // رابط خرائط جوجل للمكان
+      googleMapsUrl: "https://maps.google.com/?q=Damascus",
+      // رقم الواتساب بصيغة دولية بدون + لتأكيد الحضور
+      whatsappNumber: "963900000000"
+    };
+
+    // تعبئة البيانات في الصفحة
+    document.getElementById("groomName").textContent = CONFIG.groom;
+    document.getElementById("brideName").textContent = CONFIG.bride;
+    document.getElementById("miniNames").textContent = `${CONFIG.groom} و ${CONFIG.bride}`;
+    document.getElementById("sealText").textContent = CONFIG.sealInitials;
+    document.getElementById("eventDateText").textContent = CONFIG.dateText;
+    document.getElementById("eventTimeText").textContent = CONFIG.timeText;
+    document.getElementById("eventLocation").textContent = CONFIG.locationName;
+    document.getElementById("mapBtn").href = CONFIG.googleMapsUrl;
+
+    const rsvpMsg = encodeURIComponent(`ألف مبروك خطوبة ${CONFIG.groom} و ${CONFIG.bride}! يسعدني تأكيد حضوري للحفل ✨`);
+    document.getElementById("rsvpBtn").href = `https://wa.me/${CONFIG.whatsappNumber}?text=${rsvpMsg}`;
+
+    // ==========================================
+    // 2. حركة فتح الظرف + النغمة + البتلات الذهبية
+    // ==========================================
+    let isOpened = false;
+
+    function openInvitation() {
+      if (isOpened) return;
+      isOpened = true;
+
+      const envelope = document.getElementById("envelope");
+      const envelopeScene = document.getElementById("envelopeScene");
+      const fullCard = document.getElementById("fullCard");
+
+      envelope.classList.add("is-open");
+      playRomanticChime();
+      spawnParticles();
+
+      setTimeout(() => {
+        envelope.classList.add("opened-hide");
+      }, 950);
+
+      setTimeout(() => {
+        envelopeScene.style.display = "none";
+        fullCard.classList.add("active");
+      }, 1450);
+    }
+
+    // نغمة هادئة مدمجة دون ملفات خارجية
+    function playRomanticChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50]; // C5 E5 G5 C6 B5 C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.22 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.22 + 0.9);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.22);
+          osc.stop(ctx.currentTime + idx * 0.22 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    // تساقط البتلات الذهبية
+    function spawnParticles() {
+      const container = document.getElementById("particles");
+      for (let i = 0; i < 35; i++) {
+        setTimeout(() => {
+          const p = document.createElement("div");
+          p.className = "particle";
+          const size = Math.random() * 10 + 6;
+          p.style.width = `${size}px`;
+          p.style.height = `${size}px`;
+          p.style.left = `${Math.random() * 100}vw`;
+          p.style.animationDuration = `${Math.random() * 3 + 3}s`;
+          container.appendChild(p);
+          setTimeout(() => p.remove(), 6000);
+        }, i * 110);
+      }
+    }
+
+    // ==========================================
+    // 3. العد التنازلي
+    // ==========================================
+    function updateCountdown() {
+      const target = new Date(CONFIG.countdownTarget).getTime();
+      const now = new Date().getTime();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById("countdown").innerHTML =
+          '<div style="grid-column: span 4; color: #8e6b2e; font-weight: bold;">اليوم هو يوم الفرحة الكبرى! 🎉</div>';
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = String(d).padStart(2, "0");
+      document.getElementById("hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(s).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
